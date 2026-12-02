@@ -2,52 +2,55 @@
 
 # T3 Conductor
 
-One [T3 Code](https://t3.codes) thread acts as the conductor. It assigns tasks with clear acceptance criteria, gives each implementation agent its own Git worktree and asks a separate agent to review each change. Agents can inherit the thread's provider and model or use another combination available in T3 Code. The kit does not require the Claude CLI.
+A [T3 Code](https://t3.codes) thread acts as the conductor. It splits a goal into isolated tasks, delegates each one to a child agent in its own Git worktree, verifies every commit itself, and has a separate agent review it before reporting.
 
-## Install the skill
+## Install
 
-Install [conductor from skills.sh](https://skills.sh/danielmrdev/t3-conductor/conductor) in the project you want to work on:
+Install [conductor from skills.sh](https://skills.sh/danielmrdev/t3-conductor/conductor) in the project you want to change:
 
 ```sh
 npx skills add danielmrdev/t3-conductor --skill conductor
 ```
 
-Select the agent you use in T3 Code when prompted. Add `-g` to make the skill available across projects for that agent.
+Select the agent you use in T3 Code when prompted. Add `-g` to make the skill available across projects.
 
-## Your first task
+## Use
 
-1. In T3 Code, open **the project you want to change** at the branch and commit you want to start from. Agent worktrees start at that commit and do not include uncommitted changes.
-2. In the parent thread, type `/conductor` and select the skill if the provider exposes it in the menu. If the provider does not support skills, attach [the skill instructions](skills/conductor/SKILL.md) to that thread instead.
-3. Give the conductor a goal, a budget and explicit permissions. For example:
+Open the project at the branch and commit you want to start from. Agent worktrees start at that commit and do not include uncommitted changes. Then, in the thread, type `/conductor` and give it a goal and any limits:
 
-   > Act as conductor and delegate using the T3 Code tools. Fix registration for email addresses that contain a plus sign (`+`). The task is complete when a regression test passes and a separate agent has reviewed the commit. The budget is one implementation task and one review task. You may create local commits. Do not push or merge.
+> Act as conductor. Fix registration for email addresses that contain a plus sign (`+`). The job is done when the acceptance test passes and a separate agent has reviewed the commit. Do not push or merge.
 
-The conductor reports the result, the evidence it verified and any decisions you need to make. If the thread cannot access the delegation tools, the conductor identifies the missing capability.
+Without a budget, the conductor uses one implementation task, up to two corrections and one review per commit. It reports the budget it used. It interrupts you only for decisions that are yours: publishing, exceeding the budget, using a model you did not allow, changing the goal, or deleting work it did not create. The full rules are in [SKILL.md](skills/conductor/SKILL.md).
 
-[Worked example](examples/one-job.md) · [Templates for briefs, reports, reviews, status updates and handovers](skills/conductor/templates/)
+[Worked example](examples/one-job.md) · [Brief and report templates](skills/conductor/templates/)
 
-## FAQ
+## What the conductor checks itself
 
-### Can I choose a different model for each task?
+Child reports are claims. Before it reports a commit as done, the conductor runs [`verify-task.sh`](skills/conductor/scripts/verify-task.sh), which checks:
 
-Yes. Tell the conductor which model to use for a role (such as implementation, testing or review), or name a model for a single task. A task-specific choice takes precedence over the role default. Tasks without a model preference inherit the parent thread's selection. These choices do not change the conductor's own model.
+- the checkout is clean and at the reported commit
+- the commit descends from the base
+- the changed files stay within the permitted paths
+- the commit is not on the remote
+- the acceptance command passes on that commit
 
-To see your options before committing to a plan, ask:
+The script does not create checkouts or commit anything. The acceptance command may still write build or test artifacts into the child's checkout.
 
-> List the providers and models available for delegated tasks in this thread. Do not start any tasks yet.
+## Limits
 
-Then use names from that list. For example, replace the placeholders in this brief:
+- **Children inherit the thread's permissions.** The "do not push" rule is in the brief and the script detects a push afterwards, but nothing prevents it. Set `runtimeMode` yourself if you need prevention, at the cost of approval prompts.
+- **The acceptance command runs on your machine** and executes code the agent wrote. Review the task before running it on code you do not trust.
+- **Only providers that T3 Code reports as able to run child tasks** can be used. Check your provider settings if delegation is unavailable.
 
-> Use the current model for implementation. Use `<test model>` for test tasks and `<review model>` for reviews. For the migration review only, use `<migration review model>` instead. Ask before substituting a model.
+## Development
 
-### Can the reviewer use another provider?
+```sh
+sh tests/docs.test.sh
+sh tests/verify-task.test.sh
+```
 
-Yes, if T3 Code supports delegation to that provider from the current thread. Specify the provider as well as the model. If the selection is unavailable or ambiguous, the conductor asks before starting the affected task. An independent review requires a separate agent, but it does not require a second provider or model.
-
-### How can I limit cost?
-
-Set a task budget in the brief, for example “one implementation and one review; ask before starting another task”. You can reserve a more expensive model for one difficult task. A task limit controls how many agents start; it is not a spending cap.
+CI runs both on every push.
 
 ## Origin and licence
 
-This is an independent adaptation of [Agent Conductor by Yonatan Gross](https://github.com/yonatangross/agent-conductor), based on [commit 211d932](https://github.com/yonatangross/agent-conductor/tree/211d93292c4731cfaca7971451a35e7c2514fba1). It retains the original task briefs, isolated worktrees, independent review and conductor handover. T3 Code delegates tasks and delivers their results. See the [MIT licence](LICENSE).
+This is an independent adaptation of [Agent Conductor by Yonatan Gross](https://github.com/yonatangross/agent-conductor), based on [commit 211d932](https://github.com/yonatangross/agent-conductor/tree/211d93292c4731cfaca7971451a35e7c2514fba1). It keeps the original idea of task briefs, isolated worktrees, independent review and handover. T3 Code delegates the tasks and delivers their results. See the [MIT licence](LICENSE).

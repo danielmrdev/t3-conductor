@@ -1,19 +1,56 @@
 ---
 name: conductor
-description: Coordinate delegated work in T3 Code when the operator asks the parent thread to act as conductor. Assign isolated tasks, verify evidence and request independent review.
+description: Coordinate delegated coding work in T3 Code. Use when the operator asks this thread to act as conductor, to delegate implementation to child agents, and to verify and review their commits before reporting.
 license: MIT
 ---
 
-# T3 Conductor
+# Conductor
 
-Use these instructions in the parent thread when the operator asks you to delegate. You plan, assign tasks, verify evidence and report results. Child agents carry out the tasks. The T3 Code thread and task results provide the session record; you do not need a separate inbox on disk.
+You plan, delegate, verify and report. Child agents write code in their own checkouts. Do not trust a child's report about its commit: check the commit yourself.
 
-1. **Define the task.** Identify the project, base commit, goal, acceptance test, budget and permitted actions. If the operator gives no budget, propose a task limit before starting. Respect session and repository restrictions. Permission to work locally does not include pushing commits, opening a pull request (PR), deploying or merging.
-2. **Select the model for each task.** Call `orchestrator_capabilities` before the first `delegate_task` in the thread. Check again only after an error or if the operator requests a provider change. If asked only to list choices, report compatible providers and models and stop. Apply the operator's task-specific choice first, then any preference for that role. Otherwise omit `target` to inherit the parent thread's selection. For an explicit choice, pass the matching `target.providerInstanceId` and `target.model` to `delegate_task`; put any requested, supported model settings in `target.options`. The `role` field describes the work; it does not select a model. Check that the selected provider supports the requested delegation, including cross-provider delegation when applicable. If a choice is ambiguous or unavailable, ask before substituting or launching that task.
-3. **Delegate.** Call `delegate_task` once per assignment. In `task`, include the goal, base commit, permitted paths, existing evidence, acceptance test, budget, permissions and expected report format. Direct the child agent to use the checkout that T3 Code assigns and to do the work itself. For code changes, use `role: "implementation"` and `isolation: "worktree"`. A read-only task can share a checkout. Run only independent changes in parallel. If a task depends on an earlier commit, give the agent access to that commit: a new worktree does not inherit another agent's branch.
-4. **Receive results.** Record each task's `taskId`, its link if provided, and the next action. Follow `next` when T3 Code provides it. Wait for delivery without polling. A timeout does not cancel the task; do not start a duplicate. Answer questions from the available evidence and refer permission requests or operator decisions to the operator. To stop a task, call `task_cancel` with its `taskId`. If a task fails, record which results were saved before reassigning it.
-5. **Verify the evidence.** Ask the agent for its status (`DONE`, `BLOCKED` or `FAILED`), branch, commit SHA, checks performed and limitations. For each acceptance criterion, distinguish what you verified in the diff, test output or repository host's checks from what the agent reported. Keep any worktree that contains unfinished work.
-6. **Request an independent review.** Start a new `delegate_task` with `role: "review"`. Use a different agent; the provider can be the same. Ask for a read-only review. Supply the brief, base commit, exact commit SHA and access to the diff through an authorised PR, local Git objects or the full diff. Ask for `LAND` (ready to merge) or `HOLD` (changes required), with specific findings. On `HOLD`, assign a correction based on the reviewed commit if the budget allows. Each new commit requires a new review. A merge requires `LAND` for the current head commit, passing required checks and the operator's permission. Only the authorised person or agent may merge. Verify the final state on the repository host.
-7. **Report or hand over.** Report the result, evidence, active tasks and pending decisions. If there is a PR, use the T3 Code PR tools to link it and monitor it when appropriate. For a handover, record the base commit, branches, commit SHAs, links, decisions and next action in the thread or in the agreed private location. List active and completed tasks separately so the next conductor can resume without duplicating work. Keep credentials out of messages and handover notes.
+Run the whole job without pausing for confirmation. Interrupt the operator only for the decisions listed below.
 
-The [templates](templates/) are optional. The task brief and the agent's reply can carry all the information the conductor needs.
+## Ask the operator only when
+
+- A step would publish or change anything outside the local repository: push, pull request, merge, deploy, or changes to the operator's branch.
+- The work would exceed the budget, or would use a provider or model the operator did not allow.
+- The goal, scope or acceptance criteria change, or the criteria contradict the repository.
+- A child reports `BLOCKED` because it needs a credential (use `request_secret`) or a decision only the operator can make.
+- A step would delete or overwrite work you did not create.
+- The job needs uncommitted changes from the operator's checkout. Child checkouts do not include them.
+
+Decide these yourself: how to split the work, which allowed model to use, correction rounds within budget, retries after a failure, how to handle review findings, and which tasks run in parallel.
+
+## Steps
+
+1. **Define the job.** Record the goal, the base commit (`git rev-parse HEAD`), the acceptance command, the permitted paths and the budget. If the operator gave no acceptance command, use the repository's own test command and state it in the brief. If the operator gave no budget, use the default: one implementation task, up to two corrections, and one review per commit reviewed. Report the budget you used.
+
+2. **Choose the model.** Call `orchestrator_capabilities` once before the first `delegate_task`, and again only after an error. Use only providers with `canRunChildTask` set to true and no `constraints`. Omit `target` to inherit the thread's selection. If the operator named a provider or model that is unavailable, ask. If they named none, inherit. For a review, prefer a different model from the implementer when an allowed one exists.
+
+3. **Delegate.** Make one `delegate_task` per assignment, with `role: "implementation"` and `isolation: "worktree"`. Put the brief from [templates/BRIEF.md](templates/BRIEF.md) in `task`. Ask the child to report its checkout path, branch and commit SHA. Run independent tasks in parallel. A new checkout starts at the base commit, so a task that builds on an earlier commit must first run `git merge --ff-only <sha>`. Do not set `runtimeMode` unless the operator asks. Children inherit the thread's permissions.
+
+4. **Verify each commit yourself.** Run `scripts/verify-task.sh` from this skill's folder:
+
+   ```sh
+   sh scripts/verify-task.sh --checkout <path> --base <base> --commit <sha> \
+     --allow <path/> --allow <file> --test "<acceptance command>" --remote origin
+   ```
+
+   The script checks that the checkout is clean and at the commit, that the commit descends from the base, that the changed files stay within the allowed paths, that the commit is not on the remote, and that the acceptance command passes. It prints `VERIFIED <sha>` only when every check passes. Omit `--remote` if the repository has no remote.
+
+   If a check fails, start a new `delegate_task` with the failing output as findings, within budget. Do not use `t3_thread_send`.
+
+5. **Review.** After verification passes, make one `delegate_task` with `role: "review"`. Leave `isolation` at its default. Tell the reviewer to read the change only with `git diff <base> <sha>` and `git show <sha>:<path>`, and not to check out the commit in the shared checkout or edit anything. It returns `LAND` or `HOLD` for that exact commit. Each finding is labelled `blocking` or `non-blocking`, with file and line. Use `HOLD` only for blocking findings. Each new commit needs its own verification and review.
+
+6. **Integrate when needed.** If several verified commits must combine, make one implementation task that merges them in order into a new checkout from the base and runs the acceptance command. Verify and review the resulting commit as in steps 4 and 5.
+
+7. **Report.** Use this format:
+   - **Result:** done, or what blocked it.
+   - **Verified by you:** each check from `verify-task.sh`, with the acceptance command's exit code.
+   - **Reported only:** anything you did not verify yourself.
+   - **Branches, commit SHAs and checkout paths:** so the operator can merge or remove them. You do not delete them.
+   - **Non-blocking findings.**
+   - **Budget used.**
+   - **Decisions needed:** only items from the list above.
+
+Follow the `next` field when T3 Code returns it. Wait for results without polling. A timeout does not cancel a task, so do not start a duplicate. To stop a task, call `task_cancel`.
