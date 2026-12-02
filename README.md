@@ -26,6 +26,28 @@ The conductor reports the result, the evidence it verified and any decisions you
 
 [Worked example](examples/one-job.md) · [Templates for briefs, reports, reviews, status updates and handovers](skills/conductor/templates/)
 
+## FAQ
+
+### Can I choose a different model for each task?
+
+Yes. Tell the conductor which model to use for a role (such as implementation, testing or review), or name a model for a single task. A task-specific choice takes precedence over the role default. Tasks without a model preference inherit the parent thread's selection. These choices do not change the conductor's own model.
+
+To see your options before committing to a plan, ask:
+
+> List the providers and models available for delegated tasks in this thread. Do not start any tasks yet.
+
+Then use names from that list. For example, replace the placeholders in this brief:
+
+> Use the current model for implementation. Use `<test model>` for test tasks and `<review model>` for reviews. For the migration review only, use `<migration review model>` instead. Ask before substituting a model.
+
+### Can the reviewer use another provider?
+
+Yes, if T3 Code supports delegation to that provider from the current thread. Specify the provider as well as the model. If the selection is unavailable or ambiguous, the conductor asks before starting the affected task. An independent review requires a separate agent, but it does not require a second provider or model.
+
+### How can I limit cost?
+
+Set a task budget in the brief, for example “one implementation and one review; ask before starting another task”. You can reserve a more expensive model for one difficult task. A task limit controls how many agents start; it is not a spending cap.
+
 ## Origin and licence
 
 This is an independent adaptation of [Agent Conductor by Yonatan Gross](https://github.com/yonatangross/agent-conductor), based on [commit 211d932](https://github.com/yonatangross/agent-conductor/tree/211d93292c4731cfaca7971451a35e7c2514fba1). It retains the original task briefs, isolated worktrees, independent review and conductor handover. T3 Code delegates tasks and delivers their results. See the [MIT licence](LICENSE).
