@@ -32,11 +32,11 @@ Decide these yourself: how to split the work, which allowed model to use, correc
 4. **Verify each commit yourself.** Run `scripts/verify-task.sh` from this skill's folder:
 
    ```sh
-   sh scripts/verify-task.sh --checkout <path> --base <base> --commit <sha> \
+   bash scripts/verify-task.sh --checkout <path> --base <base> --commit <sha> \
      --allow <path/> --allow <file> --test "<acceptance command>" --remote origin
    ```
 
-   The script checks that the checkout is clean and at the commit, that the commit descends from the base, that the changed files stay within the allowed paths, that the commit is not on the remote, and that the acceptance command passes. It prints `VERIFIED <sha>` only when every check passes. Omit `--remote` if the repository has no remote.
+   The script checks that the checkout is clean and at the commit, that the commit descends from the base, that the changed files stay within the allowed paths, and that no branch or tag on the named remote contains the commit. It runs the acceptance command in a fresh temporary checkout of that exact commit. It prints `VERIFIED <sha>` only when every check passes. Omit `--remote` if the repository has no remote.
 
    If a check fails, start a new `delegate_task` with the failing output as findings, within budget. Do not use `t3_thread_send`.
 

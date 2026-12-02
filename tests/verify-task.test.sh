@@ -39,7 +39,7 @@ expect() {
   label=$2
   shift 2
   set +e
-  sh "$script" "$@" > "$tmp/out" 2>&1
+  bash "$script" "$@" > "$tmp/out" 2>&1
   got=$?
   set -e
   if [ "$got" -ne "$want" ]; then
@@ -85,6 +85,12 @@ git -C "$wt" checkout -q -- src/normalize.txt
 expect 0 "no --allow skips scope check" \
   --checkout "$wt" --base "$base" --commit "$commit" --test "$accept"
 
+printf '/fixture\n' >> "$(git rev-parse --git-path info/exclude)"
+touch "$wt/fixture"
+expect 0 "acceptance checkout excludes ignored files from the child checkout" \
+  --checkout "$wt" --base "$base" --commit "$commit" \
+  --test "$accept && test ! -e fixture"
+
 git init -q --bare "$tmp/remote.git"
 git remote add origin "$tmp/remote.git"
 
@@ -97,5 +103,29 @@ git push -q origin "$commit:refs/heads/child"
 expect 1 "commit pushed to remote fails" \
   --checkout "$wt" --base "$base" --commit "$commit" \
   --allow src/ --allow tests/ --test "$accept" --remote origin
+
+git -C "$wt" commit -q --allow-empty -m descendant
+git -C "$wt" push -q origin HEAD:refs/heads/child
+git -C "$wt" checkout -q --detach "$commit"
+expect 1 "ancestor of a remote branch tip fails" \
+  --checkout "$wt" --base "$base" --commit "$commit" \
+  --allow src/ --allow tests/ --test "$accept" --remote origin
+
+git -C "$wt" push -q origin HEAD:refs/tags/published :refs/heads/child
+expect 1 "commit published only as a tag fails" \
+  --checkout "$wt" --base "$base" --commit "$commit" --test "$accept" --remote origin
+
+newline_path=$(printf 'src/first\nsecond.txt')
+touch "$wt/src/é.txt" "$wt/$newline_path"
+git -C "$wt" add src/
+git -C "$wt" commit -qm "add paths Git would quote"
+expect 0 "directory allowance accepts quoted paths" \
+  --checkout "$wt" --base "$commit" --commit HEAD --allow src/ --test "$accept"
+expect 0 "exact allowance accepts quoted paths" \
+  --checkout "$wt" --base "$commit" --commit HEAD \
+  --allow src/é.txt --allow "$newline_path" --test "$accept"
+expect 1 "a newline in one allowance does not create two allowances" \
+  --checkout "$wt" --base "$commit" --commit HEAD \
+  --allow "$(printf 'src/é.txt\nsrc/')" --test "$accept"
 
 echo "all verify-task tests passed"

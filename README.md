@@ -31,14 +31,14 @@ Child reports are claims. Before it reports a commit as done, the conductor runs
 - the checkout is clean and at the reported commit
 - the commit descends from the base
 - the changed files stay within the permitted paths
-- the commit is not on the remote
-- the acceptance command passes on that commit
+- no branch or tag on the named remote contains the commit
+- the acceptance command passes in a fresh temporary checkout of that exact commit
 
-The script does not create checkouts or commit anything. The acceptance command may still write build or test artifacts into the child's checkout.
+The verifier requires Bash. It removes the temporary checkout and any build or test artifacts written there when it exits.
 
 ## Limits
 
-- **Children inherit the thread's permissions.** The "do not push" rule is in the brief and the script detects a push afterwards, but nothing prevents it. Set `runtimeMode` yourself if you need prevention, at the cost of approval prompts.
+- **Children inherit the thread's permissions.** The "do not push" rule is in the brief. The script checks whether the named remote still exposes the commit through a branch or tag when verification runs. Set `runtimeMode` yourself if you need prevention, at the cost of approval prompts.
 - **The acceptance command runs on your machine** and executes code the agent wrote. Review the task before running it on code you do not trust.
 - **Only providers that T3 Code reports as able to run child tasks** can be used. Check your provider settings if delegation is unavailable.
 
