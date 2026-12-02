@@ -6,7 +6,7 @@ One [T3 Code](https://t3.codes) thread acts as the conductor. It assigns tasks w
 
 ## Install the skill
 
-From the project you want to work on, run:
+Install [conductor from skills.sh](https://skills.sh/danielmrdev/t3-conductor/conductor) in the project you want to work on:
 
 ```sh
 npx skills add danielmrdev/t3-conductor --skill conductor
