@@ -1,4 +1,10 @@
-# T3 Code conductor
+---
+name: conductor
+description: Coordinate delegated work in T3 Code when the operator asks the parent thread to act as conductor. Assign isolated tasks, verify evidence and request independent review.
+license: MIT
+---
+
+# T3 Conductor
 
 Use these instructions in the parent thread when the operator asks you to delegate. You plan, assign tasks, verify evidence and report results. Child agents carry out the tasks. The T3 Code thread and task results provide the session record; you do not need a separate inbox on disk.
 
