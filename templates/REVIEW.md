@@ -1,6 +1,6 @@
-# Revisión: <id>
+# Review: <id>
 
-- Encargo y criterios:
-- Base, SHA a revisar y cómo leer el diff:
-- Solo lectura. Comprueba alcance, corrección, regresiones y pruebas.
-- Devuelve LAND / HOLD, SHA inspeccionado y hallazgos con archivo, línea e impacto. Si no puedes inspeccionar ese SHA, indica el bloqueo.
+- Task and acceptance criteria:
+- Base commit, exact commit SHA to review and how to access the diff:
+- Review without editing. Check scope, correctness, regressions and tests.
+- Return LAND or HOLD with the commit SHA you inspected. For each finding, give the file, line and impact. If you cannot inspect that commit, report what prevents the review.

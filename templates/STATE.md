@@ -1,7 +1,7 @@
-# Estado del hilo conductor
+# Conductor thread status
 
-| Encargo | Tarea T3 / enlace | Base → cabeza | Estado | Evidencia verificada | Siguiente acción |
+| Assignment | T3 Code task / link | Base and head commits | Status | Verified evidence | Next action |
 |---|---|---|---|---|---|
 | | | | | | |
 
-Presupuesto restante y decisiones del operador:
+Remaining budget and operator decisions:

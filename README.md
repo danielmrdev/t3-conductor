@@ -1,21 +1,21 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Agent Conductor para T3 Code
+# Agent Conductor for T3 Code
 
-Un hilo de [T3 Code](https://t3.codes) coordina el trabajo: reparte tareas con un objetivo verificable, aísla los cambios en worktrees y encarga la revisión a otro agente. El proveedor y el modelo pueden heredarse del hilo o elegirse entre los que T3 tenga disponibles. No hace falta instalar un CLI de Claude.
+One [T3 Code](https://t3.codes) thread acts as the conductor. It assigns tasks with clear acceptance criteria, gives each implementation agent its own Git worktree and asks a separate agent to review each change. Agents can inherit the thread's provider and model or use another combination available in T3 Code. The kit does not require the Claude CLI.
 
-## Primer encargo
+## Your first task
 
-1. Abre en T3 Code **el proyecto sobre el que quieres trabajar**, en la rama y el commit de partida. Los worktrees de los agentes parten de ese commit; no incluyen cambios locales sin confirmar.
-2. Descarga [CONDUCTOR.md](CONDUCTOR.md) y adjúntalo o pega su contenido en un hilo de ese proyecto. Cárgalo solo en el hilo que coordina: si lo instalas como instrucción global, los agentes de implementación podrían intentar delegar también.
-3. Envía un objetivo y los permisos. Por ejemplo:
+1. In T3 Code, open **the project you want to change** at the branch and commit you want to start from. Agent worktrees start at that commit and do not include uncommitted changes.
+2. Attach [CONDUCTOR.md](CONDUCTOR.md) to a thread in that project, or paste its contents into the thread. Give these instructions only to the conductor. If you install them globally, implementation agents may also try to delegate.
+3. Give the conductor a goal, a budget and explicit permissions. For example:
 
-   > Usa CONDUCTOR.md y delega con las herramientas de T3 Code. Corrige el registro de correos con signo `+`. Terminado cuando pase una prueba de regresión y otro agente revise el commit. Presupuesto: una implementación y una revisión. Puedes crear commits locales; no publiques ni fusiones.
+   > Follow CONDUCTOR.md and delegate using the T3 Code tools. Fix registration for email addresses that contain a plus sign (`+`). The task is complete when a regression test passes and a separate agent has reviewed the commit. The budget is one implementation task and one review task. You may create local commits. Do not push or merge.
 
-El conductor devuelve el resultado, las pruebas que ha podido verificar y cualquier decisión pendiente. Si tu instalación no expone las herramientas de delegación de T3 al hilo, el conductor indicará qué capacidad falta.
+The conductor reports the result, the evidence it verified and any decisions you need to make. If the thread cannot access the delegation tools, the conductor identifies the missing capability.
 
-[Ejemplo de principio a fin](examples/one-job.md) · [Plantillas de encargo, informe, revisión, estado y relevo](templates/)
+[Worked example](examples/one-job.md) · [Templates for briefs, reports, reviews, status updates and handovers](templates/)
 
-## Origen y licencia
+## Origin and licence
 
-Adaptación independiente de [Agent Conductor, de Yonatan Gross](https://github.com/yonatangross/agent-conductor), a partir de la [revisión 211d932](https://github.com/yonatangross/agent-conductor/tree/211d93292c4731cfaca7971451a35e7c2514fba1). Del original se conservan el reparto por encargos, el trabajo aislado, la revisión por otro agente y el relevo del conductor. La delegación y la entrega de resultados usan las herramientas de T3 Code. [Licencia MIT](LICENSE).
+This is an independent adaptation of [Agent Conductor by Yonatan Gross](https://github.com/yonatangross/agent-conductor), based on [commit 211d932](https://github.com/yonatangross/agent-conductor/tree/211d93292c4731cfaca7971451a35e7c2514fba1). It retains the original task briefs, isolated worktrees, independent review and conductor handover. T3 Code delegates tasks and delivers their results. See the [MIT licence](LICENSE).

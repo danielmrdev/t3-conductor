@@ -1,8 +1,8 @@
-# Encargo: <id>
+# Task brief: <id>
 
-- Proyecto, base y archivos que leer:
-- Objetivo y prueba de aceptación:
-- Rutas permitidas y exclusiones:
-- Evidencia previa:
-- Presupuesto y permisos de publicación:
-- Entrega: trabaja en el checkout asignado; devuelve estado, rama, SHA, pruebas y límites. Si te bloqueas, indica la decisión necesaria.
+- Project, base commit and files to read:
+- Goal and acceptance test:
+- Permitted paths and exclusions:
+- Existing evidence:
+- Budget and permission to publish:
+- Expected report: use the assigned checkout. Report the task status, branch, commit SHA, test results and limitations. If blocked, state which decision you need.

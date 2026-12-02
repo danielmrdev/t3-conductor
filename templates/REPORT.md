@@ -1,9 +1,9 @@
-# Informe: <id>
+# Task report: <id>
 
-- Estado: DONE / BLOCKED / FAILED
-- Pregunta o causa, si procede:
-- Rama, SHA y PR (si existe):
-- Cambios realizados:
-- Comandos, resultados y enlace al registro si existe:
-- Pendiente o sin verificar:
-- Presupuesto consumido:
+- Status: DONE / BLOCKED / FAILED
+- Question or cause of failure, if applicable:
+- Branch, commit SHA and pull request (if any):
+- Changes made:
+- Commands, results and link to the log (if available):
+- Unfinished work or unverified claims:
+- Budget used:
